@@ -343,26 +343,18 @@
         <!-- Amazon Link Parser -->
         <div>
           <label for="giftUrl" class="block text-xs font-semibold text-slate-700 mb-1.5">
-            Amazon Link <span class="font-normal text-slate-400">(optional — auto-fills name)</span>
+            Amazon Link <span class="font-normal text-slate-400">(optional — saved for reference)</span>
           </label>
           <div class="relative">
             <input
               type="url"
               id="giftUrl"
-              oninput="handleUrlPaste(this.value)"
               placeholder="https://www.amazon.com/Product-Name/dp/B0..."
               class="w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-evergreen-600/20 focus:border-evergreen-600 transition"
             />
           </div>
-          <!-- ASIN / Parse feedback -->
-          <div id="urlParseBadge" class="hidden mt-2 flex items-center gap-2 text-xs text-evergreen-700 bg-evergreen-50 border border-evergreen-200 rounded-lg px-3 py-1.5">
-            <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
-            </svg>
-            <span id="urlParseText">Parsed product name from link!</span>
-          </div>
           <p class="text-[11px] text-slate-500 mt-1.5 leading-relaxed">
-            <strong>Heads up:</strong> Amazon blocks direct browser scraping, so GiftTrack automatically extracts the product name &amp; ASIN from your link—just pop in the price below.
+            Add the product link for reference. Enter the gift name and price yourself.
           </p>
         </div>
 
@@ -615,63 +607,6 @@
       }, 2600);
     }
 
-    // Parse Amazon URL for Product Title & ASIN
-    function parseAmazonUrl(urlStr) {
-      if (!urlStr) return null;
-      try {
-        const url = new URL(urlStr.trim());
-        const path = url.pathname;
-        // Extract ASIN (10 alphanumeric chars after /dp/ or /gp/product/)
-        const asinMatch = path.match(/\/(?:dp|gp\/product)\/([A-Z0-9]{10})/i);
-        const asin = asinMatch ? asinMatch[1].toUpperCase() : null;
-
-        // Extract slug before /dp/
-        let title = null;
-        const slugMatch = path.match(/^\/([^/]+)\/(?:dp|gp\/product)\//i);
-        if (slugMatch && slugMatch[1]) {
-          title = decodeURIComponent(slugMatch[1])
-            .replace(/[-_]+/g, ' ')
-            .replace(/\s+/g, ' ')
-            .trim();
-        }
-        if (title || asin) {
-          return { title, asin };
-        }
-      } catch (e) {
-        return null;
-      }
-      return null;
-    }
-
-    function handleUrlPaste(value) {
-      const badge = document.getElementById('urlParseBadge');
-      const badgeText = document.getElementById('urlParseText');
-      const nameInput = document.getElementById('giftName');
-      const parsed = parseAmazonUrl(value);
-
-      if (parsed && (parsed.title || parsed.asin)) {
-        if (parsed.title && !nameInput.dataset.manualEdit) {
-          nameInput.value = parsed.title;
-        }
-        let parts = [];
-        if (parsed.title) parts.push('Auto-filled gift name from URL');
-        if (parsed.asin) parts.push(`ASIN: ${parsed.asin}`);
-        badgeText.textContent = parts.join(' • ');
-        badge.classList.remove('hidden');
-      } else {
-        badge.classList.add('hidden');
-      }
-    }
-
-    // Track if user manually types in name field
-    document.getElementById('giftName').addEventListener('input', (e) => {
-      if (e.target.value.trim() !== '') {
-        e.target.dataset.manualEdit = 'true';
-      } else {
-        delete e.target.dataset.manualEdit;
-      }
-    });
-
     // Render Everything
     function render() {
       renderSummary();
@@ -869,7 +804,7 @@
           action.setAttribute('onclick', 'openGiftModal()');
         } else if (hasActiveFilters) {
           title.textContent = 'No gifts found';
-          text.textContent = 'Try adjusting your search or filter, or add a new gift using an Amazon link.';
+          text.textContent = 'Try adjusting your search or filter, or add a new gift.';
           action.textContent = '+ Add a Gift';
           action.setAttribute('onclick', 'openGiftModal()');
         } else {
@@ -1022,12 +957,9 @@
       const modal = document.getElementById('giftModal');
       const form = document.getElementById('giftForm');
       const recSelect = document.getElementById('giftRecipient');
-      const badge = document.getElementById('urlParseBadge');
       const nameInput = document.getElementById('giftName');
 
       form.reset();
-      badge.classList.add('hidden');
-      delete nameInput.dataset.manualEdit;
 
       recSelect.innerHTML = state.recipients
         .map(r => `<option value="${r.id}">${escapeHtml(r.name)}</option>`)
@@ -1040,7 +972,6 @@
         document.getElementById('giftId').value = g.id;
         document.getElementById('giftUrl').value = g.url || '';
         nameInput.value = g.name;
-        nameInput.dataset.manualEdit = 'true';
         document.getElementById('giftPrice').value = g.price;
         document.getElementById('giftStatus').value = g.status;
         document.getElementById('giftRecipient').value = g.recipientId;
