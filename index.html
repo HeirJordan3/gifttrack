@@ -185,7 +185,7 @@
           <h2 class="text-base font-bold text-slate-900">Recipients & Budgets</h2>
           <p class="text-xs text-slate-500">Click a person to filter the gift list below.</p>
         </div>
-        <button onclick="selectRecipient('all')" id="allRecipientsBtn" class="text-xs font-semibold px-3 py-1.5 rounded-full border transition cursor-pointer bg-evergreen-700 text-white border-evergreen-700">
+        <button onclick="selectRecipient('all')" id="allRecipientsBtn" class="hidden text-xs font-semibold px-3 py-1.5 rounded-full border transition cursor-pointer bg-evergreen-700 text-white border-evergreen-700">
           Show All Recipients
         </button>
       </div>
@@ -204,7 +204,7 @@
           <span id="giftListCountBadge" class="text-xs font-semibold bg-slate-100 text-slate-600 px-2 py-0.5 rounded-full">0</span>
         </div>
 
-        <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+        <div id="giftListFilters" class="hidden flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
           <!-- Search -->
           <div class="relative">
             <svg class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -235,7 +235,7 @@
       </div>
 
       <!-- Gift Table / List -->
-      <div class="overflow-x-auto">
+      <div id="giftTableWrap" class="hidden overflow-x-auto">
         <table class="w-full text-left border-collapse">
           <thead>
             <tr class="bg-slate-50/80 border-b border-slate-100 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
@@ -253,15 +253,15 @@
       </div>
 
       <!-- Empty State -->
-      <div id="emptyState" class="hidden py-14 px-6 text-center">
+      <div id="emptyState" class="py-14 px-6 text-center">
         <div class="w-12 h-12 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-3">
           <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M20 12v8a2 2 0 01-2 2H6a2 2 0 01-2-2v-8m16 0H4m16 0a2 2 0 002-2V8a2 2 0 00-2-2H4a2 2 0 00-2 2v2a2 2 0 002 2"/>
           </svg>
         </div>
-        <h3 class="text-sm font-semibold text-slate-800">No gifts found</h3>
-        <p class="text-xs text-slate-500 mt-1 max-w-xs mx-auto">Try adjusting your search or filter, or add a new gift using an Amazon link.</p>
-        <button onclick="openGiftModal()" class="mt-4 inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-semibold text-white bg-evergreen-700 hover:bg-evergreen-800 transition cursor-pointer">
+        <h3 id="emptyStateTitle" class="text-sm font-semibold text-slate-800">No gifts yet</h3>
+        <p id="emptyStateText" class="text-xs text-slate-500 mt-1 max-w-sm mx-auto">Add a recipient, then add your first gift to start tracking your holiday budget.</p>
+        <button id="emptyStateAction" onclick="openGiftModal()" class="mt-4 inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-semibold text-white bg-evergreen-700 hover:bg-evergreen-800 transition cursor-pointer">
           + Add Your First Gift
         </button>
       </div>
@@ -273,7 +273,6 @@
   <footer class="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-400">
     <p>All data is saved locally in your browser via <code class="font-mono text-slate-500">localStorage</code>.</p>
     <div class="flex items-center gap-4">
-      <button onclick="resetSampleData()" class="hover:text-evergreen-700 underline underline-offset-2 transition cursor-pointer">Restore Sample Data</button>
       <button onclick="clearAllData()" class="hover:text-rose-600 underline underline-offset-2 transition cursor-pointer">Clear All Data</button>
     </div>
   </footer>
@@ -460,49 +459,8 @@
     const STORAGE_KEY = 'gifttrack_data_v1';
 
     const DEFAULT_DATA = {
-      recipients: [
-        { id: 'r1', name: 'Mom', budget: 150 },
-        { id: 'r2', name: 'Dad', budget: 120 },
-        { id: 'r3', name: 'Best Friend', budget: 80 }
-      ],
-      gifts: [
-        {
-          id: 'g1',
-          name: 'Ember Temperature Control Smart Mug 2, 10 oz',
-          url: 'https://www.amazon.com/Ember-Temperature-Control-Smart-Mug/dp/B07NQRM6ZN',
-          price: 99.95,
-          recipientId: 'r1',
-          status: 'Wrapped',
-          notes: 'Black, 10 oz'
-        },
-        {
-          id: 'g2',
-          name: 'Lodge Pre-Seasoned Cast Iron Skillet 12 Inch',
-          url: 'https://www.amazon.com/Lodge-Skillet-Pre-Seasoned-Ready-Stove/dp/B00006JSUB',
-          price: 29.90,
-          recipientId: 'r2',
-          status: 'Delivered',
-          notes: 'Needs gift bag'
-        },
-        {
-          id: 'g3',
-          name: 'Carhartt Knit Cuffed Beanie Hat',
-          url: 'https://www.amazon.com/Carhartt-Mens-Knit-Cuffed-Beanie/dp/B002G9UDYG',
-          price: 19.99,
-          recipientId: 'r2',
-          status: 'Ordered',
-          notes: 'Forest green'
-        },
-        {
-          id: 'g4',
-          name: 'Fellow Atmos Vacuum Coffee Canister Matte Black',
-          url: 'https://www.amazon.com/Fellow-Vacuum-Canister-Coffee-Storage/dp/B07Y9415R3',
-          price: 39.95,
-          recipientId: 'r3',
-          status: 'Idea',
-          notes: '0.7L size'
-        }
-      ]
+      recipients: [],
+      gifts: []
     };
 
     let state = loadState();
@@ -647,7 +605,7 @@
       } else {
         remEl.className = 'text-2xl sm:text-3xl font-bold text-emerald-700 mt-2';
         remLabel.className = 'text-xs text-emerald-600 font-medium mt-1';
-        remLabel.textContent = 'Under budget & on track';
+        remLabel.textContent = totalBudget > 0 ? 'Under budget & on track' : 'Add recipients to set a budget';
         remIconWrap.className = 'w-8 h-8 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center';
         bar.className = 'h-full bg-evergreen-700 rounded-full transition-all duration-500';
       }
@@ -674,13 +632,25 @@
       }
 
       if (state.recipients.length === 0) {
+        allBtn.classList.add('hidden');
         grid.innerHTML = `
-          <div class="col-span-full bg-white border border-dashed border-slate-300 rounded-2xl p-6 text-center text-sm text-slate-500">
-            No recipients yet. Click <strong>Add Person</strong> to start tracking budgets.
+          <div class="col-span-full bg-white border border-dashed border-slate-300 rounded-2xl px-6 py-10 text-center">
+            <div class="w-12 h-12 rounded-2xl bg-evergreen-50 text-evergreen-700 flex items-center justify-center mx-auto mb-3">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M18 9v6m3-3h-6m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z"/>
+              </svg>
+            </div>
+            <h3 class="text-sm font-semibold text-slate-800">No recipients yet</h3>
+            <p class="text-xs text-slate-500 mt-1 max-w-sm mx-auto">Add the first person you're shopping for and set their budget to get started.</p>
+            <button onclick="openRecipientModal()" class="mt-4 inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-semibold text-white bg-evergreen-700 hover:bg-evergreen-800 transition cursor-pointer">
+              + Add Your First Recipient
+            </button>
           </div>
         `;
         return;
       }
+
+      allBtn.classList.remove('hidden');
 
       grid.innerHTML = state.recipients.map(r => {
         const personGifts = state.gifts.filter(g => g.recipientId === r.id);
@@ -742,8 +712,12 @@
     function renderGifts() {
       const tbody = document.getElementById('giftTableBody');
       const empty = document.getElementById('emptyState');
+      const tableWrap = document.getElementById('giftTableWrap');
+      const filters = document.getElementById('giftListFilters');
       const search = (document.getElementById('searchInput').value || '').toLowerCase().trim();
       const statusFilter = document.getElementById('statusFilter').value;
+      const hasAnyGifts = state.gifts.length > 0;
+      const hasActiveFilters = Boolean(search) || statusFilter !== 'all' || selectedRecipientId !== 'all';
 
       const selectedPerson = state.recipients.find(r => r.id === selectedRecipientId);
       document.getElementById('giftListTitle').textContent = selectedPerson ? `Gifts for ${selectedPerson.name}` : 'All Gifts';
@@ -759,13 +733,48 @@
       });
 
       document.getElementById('giftListCountBadge').textContent = filtered.length;
+      if (hasAnyGifts) {
+        filters.classList.remove('hidden');
+        filters.classList.add('flex');
+      } else {
+        filters.classList.add('hidden');
+        filters.classList.remove('flex');
+      }
 
       if (filtered.length === 0) {
         tbody.innerHTML = '';
+        tableWrap.classList.add('hidden');
         empty.classList.remove('hidden');
+
+        const title = document.getElementById('emptyStateTitle');
+        const text = document.getElementById('emptyStateText');
+        const action = document.getElementById('emptyStateAction');
+
+        if (state.recipients.length === 0) {
+          title.textContent = 'Start by adding a recipient';
+          text.textContent = 'Add the first person you\'re shopping for, then add a gift to start tracking your holiday budget.';
+          action.textContent = '+ Add Your First Recipient';
+          action.setAttribute('onclick', 'openRecipientModal()');
+        } else if (!hasAnyGifts) {
+          title.textContent = 'No gifts yet';
+          text.textContent = 'Add your first gift to start tracking spending against each recipient\'s budget.';
+          action.textContent = '+ Add Your First Gift';
+          action.setAttribute('onclick', 'openGiftModal()');
+        } else if (hasActiveFilters) {
+          title.textContent = 'No gifts found';
+          text.textContent = 'Try adjusting your search or filter, or add a new gift using an Amazon link.';
+          action.textContent = '+ Add a Gift';
+          action.setAttribute('onclick', 'openGiftModal()');
+        } else {
+          title.textContent = 'No gifts yet';
+          text.textContent = 'Add your first gift to start tracking spending against each recipient\'s budget.';
+          action.textContent = '+ Add Your First Gift';
+          action.setAttribute('onclick', 'openGiftModal()');
+        }
         return;
       }
 
+      tableWrap.classList.remove('hidden');
       empty.classList.add('hidden');
       tbody.innerHTML = filtered.map(g => {
         const recipient = state.recipients.find(r => r.id === g.recipientId);
@@ -1014,14 +1023,6 @@
       link.download = `gifttrack-export-${new Date().toISOString().slice(0, 10)}.csv`;
       link.click();
       showToast('Exported CSV!');
-    }
-
-    function resetSampleData() {
-      state = JSON.parse(JSON.stringify(DEFAULT_DATA));
-      selectedRecipientId = 'all';
-      saveState();
-      render();
-      showToast('Sample data restored');
     }
 
     function clearAllData() {
