@@ -19,19 +19,46 @@
           },
           colors: {
             evergreen: {
-              50: '#F2F7F4',
-              100: '#DCEAE2',
-              200: '#B8D4C5',
-              600: '#2D6A4F',
-              700: '#1B4332',
-              800: '#143326',
-              900: '#0D231A',
+              50: '#F1F8F3',
+              100: '#D7EBDD',
+              200: '#B4D6BE',
+              600: '#1F7A3A',
+              700: '#146C32',
+              800: '#0F5427',
+              900: '#0B3D1C',
+            },
+            holly: {
+              50: '#FDF2F4',
+              100: '#F8D7DC',
+              200: '#F0B3BC',
+              500: '#D7263D',
+              600: '#C41E3A',
+              700: '#A31830',
+              800: '#861428',
             },
             warmgold: {
-              50: '#FDF8EE',
-              100: '#F9EBD0',
-              500: '#D49A2A',
-              600: '#B57F1B',
+              50: '#FBF6E8',
+              100: '#F3E4B8',
+              500: '#D4A017',
+              600: '#B8860B',
+            },
+            snow: '#FFFCF8',
+            cream: {
+              50: '#FBF7F1',
+              100: '#F6EEE3',
+              200: '#EBDCCB',
+            },
+            slate: {
+              50: '#FBF6EE',
+              100: '#F3EADF',
+              200: '#E4D3C1',
+              300: '#D0B79F',
+              400: '#A89078',
+              500: '#7A6554',
+              600: '#5C4A3C',
+              700: '#43362C',
+              800: '#2E241E',
+              900: '#1F1814',
             }
           }
         }
@@ -40,8 +67,23 @@
   </script>
   <style>
     body {
-      background-color: #F8F9FA;
+      background-color: #F6EEE3;
+      background-image:
+        radial-gradient(circle at 12% 8%, rgba(196, 30, 58, 0.07), transparent 28%),
+        radial-gradient(circle at 88% 0%, rgba(20, 108, 50, 0.08), transparent 26%),
+        radial-gradient(#E4D3C1 0.7px, transparent 0.7px);
+      background-size: auto, auto, 18px 18px;
       font-family: 'Inter', system-ui, sans-serif;
+    }
+    .candy-stripe {
+      height: 7px;
+      background: repeating-linear-gradient(
+        90deg,
+        #C41E3A 0 14px,
+        #FFFCF8 14px 28px,
+        #146C32 28px 42px,
+        #FFFCF8 42px 56px
+      );
     }
     /* Custom subtle scrollbar */
     ::-webkit-scrollbar {
@@ -52,48 +94,51 @@
       background: transparent;
     }
     ::-webkit-scrollbar-thumb {
-      background: #CBD5E1;
+      background: #D0B79F;
       border-radius: 9999px;
     }
     ::-webkit-scrollbar-thumb:hover {
-      background: #94A3B8;
+      background: #A89078;
     }
   </style>
 </head>
 <body class="text-slate-800 antialiased min-h-screen flex flex-col">
 
+  <div class="sticky top-0 z-30">
+  <div class="candy-stripe" aria-hidden="true"></div>
+
   <!-- Top Navigation Header -->
-  <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
+  <header class="bg-evergreen-900 border-b border-evergreen-800">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
       <div class="flex items-center gap-2.5">
-        <div class="w-9 h-9 rounded-xl bg-evergreen-700 text-white flex items-center justify-center shadow-sm">
+        <div class="w-9 h-9 rounded-xl bg-holly-600 text-white flex items-center justify-center shadow-sm ring-2 ring-warmgold-500/40">
           <!-- Gift Icon -->
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M20 12v8a2 2 0 01-2 2H6a2 2 0 01-2-2v-8m16 0H4m16 0a2 2 0 002-2V8a2 2 0 00-2-2H4a2 2 0 00-2 2v2a2 2 0 002 2m8-6v16m0-16a3 3 0 113-3c0 1.5-3 3-3 3zm0 0a3 3 0 10-3-3c0 1.5 3 3 3 3z"/>
           </svg>
         </div>
         <div>
-          <h1 class="text-lg font-bold tracking-tight text-slate-900 leading-none">GiftTrack</h1>
-          <p class="text-[11px] font-medium text-slate-500 mt-0.5">Gift Organizer & Budget Tracker</p>
+          <h1 class="text-lg font-bold tracking-tight text-snow leading-none">GiftTrack</h1>
+          <p class="text-[11px] font-medium text-evergreen-200 mt-0.5">Gift Organizer & Budget Tracker</p>
         </div>
       </div>
 
       <div class="flex items-center gap-2 sm:gap-3">
-        <button onclick="exportCSV()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs sm:text-sm font-medium text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 transition cursor-pointer" title="Export all gifts to CSV">
-          <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <button onclick="exportCSV()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs sm:text-sm font-medium text-cream-50 bg-evergreen-800 border border-evergreen-700 hover:bg-evergreen-700 transition cursor-pointer" title="Export all gifts to CSV">
+          <svg class="w-4 h-4 text-warmgold-100" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V4"/>
           </svg>
           <span class="hidden sm:inline">Export CSV</span>
         </button>
 
-        <button onclick="openRecipientModal()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs sm:text-sm font-medium text-evergreen-700 bg-evergreen-50 border border-evergreen-200 hover:bg-evergreen-100 transition cursor-pointer">
+        <button onclick="openRecipientModal()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs sm:text-sm font-medium text-warmgold-100 bg-evergreen-800 border border-warmgold-600/50 hover:bg-evergreen-700 transition cursor-pointer">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M18 9v6m3-3h-6m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z"/>
           </svg>
           <span class="hidden sm:inline">Add Person</span>
         </button>
 
-        <button onclick="openGiftModal()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold text-white bg-evergreen-700 hover:bg-evergreen-800 shadow-sm transition cursor-pointer">
+        <button onclick="openGiftModal()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold text-white bg-holly-600 hover:bg-holly-700 shadow-sm transition cursor-pointer">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/>
           </svg>
@@ -102,6 +147,7 @@
       </div>
     </div>
   </header>
+  </div>
 
   <!-- Main Content -->
   <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-8 flex-1 w-full">
@@ -110,7 +156,7 @@
     <section aria-label="Budget Summary" class="space-y-4">
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <!-- Total Spent -->
-        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+        <div class="bg-snow rounded-2xl border border-slate-200 p-5 shadow-sm">
           <div class="flex items-center justify-between">
             <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Total Spent</span>
             <span class="w-8 h-8 rounded-lg bg-evergreen-50 text-evergreen-700 flex items-center justify-center">
@@ -124,10 +170,10 @@
         </div>
 
         <!-- Total Budget -->
-        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+        <div class="bg-snow rounded-2xl border border-slate-200 p-5 shadow-sm">
           <div class="flex items-center justify-between">
             <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Total Budget</span>
-            <span class="w-8 h-8 rounded-lg bg-slate-100 text-slate-600 flex items-center justify-center">
+            <span class="w-8 h-8 rounded-lg bg-holly-50 text-holly-600 flex items-center justify-center">
               <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"/>
               </svg>
@@ -138,21 +184,21 @@
         </div>
 
         <!-- Remaining Budget -->
-        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+        <div class="bg-snow rounded-2xl border border-slate-200 p-5 shadow-sm">
           <div class="flex items-center justify-between">
             <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Remaining</span>
-            <span id="statRemainingIconWrap" class="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center">
+            <span id="statRemainingIconWrap" class="w-8 h-8 rounded-lg bg-evergreen-50 text-evergreen-700 flex items-center justify-center">
               <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
               </svg>
             </span>
           </div>
-          <p id="statRemaining" class="text-2xl sm:text-3xl font-bold text-emerald-700 mt-2">$0.00</p>
-          <p id="statRemainingLabel" class="text-xs text-emerald-600 font-medium mt-1">On track</p>
+          <p id="statRemaining" class="text-2xl sm:text-3xl font-bold text-evergreen-700 mt-2">$0.00</p>
+          <p id="statRemainingLabel" class="text-xs text-evergreen-600 font-medium mt-1">On track</p>
         </div>
 
         <!-- Total Gifts -->
-        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+        <div class="bg-snow rounded-2xl border border-slate-200 p-5 shadow-sm">
           <div class="flex items-center justify-between">
             <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Total Gifts</span>
             <span class="w-8 h-8 rounded-lg bg-warmgold-50 text-warmgold-600 flex items-center justify-center">
@@ -167,7 +213,7 @@
       </div>
 
       <!-- Overall Budget Progress Bar -->
-      <div class="bg-white rounded-2xl border border-slate-200 px-5 py-3.5 shadow-sm">
+      <div class="bg-snow rounded-2xl border border-slate-200 px-5 py-3.5 shadow-sm">
         <div class="flex items-center justify-between text-xs font-medium text-slate-600 mb-2">
           <span>Overall Budget Progress</span>
           <span id="overallBarText">$0.00 / $0.00</span>
@@ -196,7 +242,7 @@
     </section>
 
     <!-- 3. Gift List Section -->
-    <section aria-label="Gift List" class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+    <section aria-label="Gift List" class="bg-snow rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
       <!-- Toolbar -->
       <div class="p-4 sm:p-5 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div class="flex items-center gap-2">
@@ -223,7 +269,7 @@
           <select
             id="statusFilter"
             onchange="render()"
-            class="px-3 py-2 text-sm border border-slate-200 rounded-lg bg-white text-slate-700 focus:outline-none focus:ring-2 focus:ring-evergreen-600/20 focus:border-evergreen-600 transition cursor-pointer"
+            class="px-3 py-2 text-sm border border-slate-200 rounded-lg bg-snow text-slate-700 focus:outline-none focus:ring-2 focus:ring-evergreen-600/20 focus:border-evergreen-600 transition cursor-pointer"
           >
             <option value="all">All Statuses</option>
             <option value="Idea">Idea</option>
@@ -254,14 +300,14 @@
 
       <!-- Empty State -->
       <div id="emptyState" class="py-14 px-6 text-center">
-        <div class="w-12 h-12 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-3">
+        <div class="w-12 h-12 rounded-2xl bg-holly-50 text-holly-600 flex items-center justify-center mx-auto mb-3">
           <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M20 12v8a2 2 0 01-2 2H6a2 2 0 01-2-2v-8m16 0H4m16 0a2 2 0 002-2V8a2 2 0 00-2-2H4a2 2 0 00-2 2v2a2 2 0 002 2"/>
           </svg>
         </div>
         <h3 id="emptyStateTitle" class="text-sm font-semibold text-slate-800">No gifts yet</h3>
         <p id="emptyStateText" class="text-xs text-slate-500 mt-1 max-w-sm mx-auto">Add a recipient, then add your first gift to start tracking your holiday budget.</p>
-        <button id="emptyStateAction" onclick="openGiftModal()" class="mt-4 inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-semibold text-white bg-evergreen-700 hover:bg-evergreen-800 transition cursor-pointer">
+        <button id="emptyStateAction" onclick="openGiftModal()" class="mt-4 inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-semibold text-white bg-holly-600 hover:bg-holly-700 transition cursor-pointer">
           + Add Your First Gift
         </button>
       </div>
@@ -273,15 +319,15 @@
   <footer class="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-400">
     <p>All data is saved locally in your browser via <code class="font-mono text-slate-500">localStorage</code>.</p>
     <div class="flex items-center gap-4">
-      <button onclick="clearAllData()" class="hover:text-rose-600 underline underline-offset-2 transition cursor-pointer">Clear All Data</button>
+      <button onclick="clearAllData()" class="hover:text-holly-600 underline underline-offset-2 transition cursor-pointer">Clear All Data</button>
     </div>
   </footer>
 
   <!-- ================= MODALS ================= -->
 
   <!-- Add / Edit Gift Modal -->
-  <div id="giftModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/40 backdrop-blur-[2px]">
-    <div class="bg-white rounded-2xl shadow-xl border border-slate-200 w-full max-w-lg overflow-hidden animate-in">
+  <div id="giftModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-evergreen-900/50 backdrop-blur-[2px]">
+    <div class="bg-snow rounded-2xl shadow-xl border border-slate-200 w-full max-w-lg overflow-hidden animate-in">
       <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
         <h3 id="giftModalTitle" class="text-base font-bold text-slate-900">Add a New Gift</h3>
         <button onclick="closeGiftModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition cursor-pointer">
@@ -351,7 +397,7 @@
             <label for="giftStatus" class="block text-xs font-semibold text-slate-700 mb-1.5">Status</label>
             <select
               id="giftStatus"
-              class="w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-evergreen-600/20 focus:border-evergreen-600 transition cursor-pointer"
+              class="w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-xl bg-snow focus:outline-none focus:ring-2 focus:ring-evergreen-600/20 focus:border-evergreen-600 transition cursor-pointer"
             >
               <option value="Idea">Idea</option>
               <option value="Ordered">Ordered</option>
@@ -367,7 +413,7 @@
           <select
             id="giftRecipient"
             required
-            class="w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-evergreen-600/20 focus:border-evergreen-600 transition cursor-pointer"
+            class="w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-xl bg-snow focus:outline-none focus:ring-2 focus:ring-evergreen-600/20 focus:border-evergreen-600 transition cursor-pointer"
           >
             <!-- Populated dynamically -->
           </select>
@@ -388,7 +434,7 @@
           <button type="button" onclick="closeGiftModal()" class="px-4 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100 transition cursor-pointer">
             Cancel
           </button>
-          <button type="submit" class="px-5 py-2.5 rounded-xl text-sm font-semibold text-white bg-evergreen-700 hover:bg-evergreen-800 shadow-sm transition cursor-pointer">
+          <button type="submit" class="px-5 py-2.5 rounded-xl text-sm font-semibold text-white bg-holly-600 hover:bg-holly-700 shadow-sm transition cursor-pointer">
             Save Gift
           </button>
         </div>
@@ -397,8 +443,8 @@
   </div>
 
   <!-- Add / Edit Recipient Modal -->
-  <div id="recipientModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/40 backdrop-blur-[2px]">
-    <div class="bg-white rounded-2xl shadow-xl border border-slate-200 w-full max-w-sm overflow-hidden">
+  <div id="recipientModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-evergreen-900/50 backdrop-blur-[2px]">
+    <div class="bg-snow rounded-2xl shadow-xl border border-slate-200 w-full max-w-sm overflow-hidden">
       <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
         <h3 id="recipientModalTitle" class="text-base font-bold text-slate-900">Add Recipient</h3>
         <button onclick="closeRecipientModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition cursor-pointer">
@@ -439,7 +485,7 @@
           <button type="button" onclick="closeRecipientModal()" class="px-4 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100 transition cursor-pointer">
             Cancel
           </button>
-          <button type="submit" class="px-5 py-2.5 rounded-xl text-sm font-semibold text-white bg-evergreen-700 hover:bg-evergreen-800 shadow-sm transition cursor-pointer">
+          <button type="submit" class="px-5 py-2.5 rounded-xl text-sm font-semibold text-white bg-holly-600 hover:bg-holly-700 shadow-sm transition cursor-pointer">
             Save Person
           </button>
         </div>
@@ -448,8 +494,8 @@
   </div>
 
   <!-- Toast Notification -->
-  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden items-center gap-2 bg-slate-900 text-white text-xs font-medium px-4 py-3 rounded-xl shadow-lg">
-    <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden items-center gap-2 bg-evergreen-900 text-snow text-xs font-medium px-4 py-3 rounded-xl shadow-lg">
+    <svg class="w-4 h-4 text-warmgold-500" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
       <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
     </svg>
     <span id="toastText">Saved!</span>
@@ -591,22 +637,22 @@
       remEl.textContent = remaining < 0 ? `-${formatCurrency(Math.abs(remaining))}` : formatCurrency(remaining);
 
       if (remaining < 0) {
-        remEl.className = 'text-2xl sm:text-3xl font-bold text-rose-600 mt-2';
-        remLabel.className = 'text-xs text-rose-600 font-medium mt-1';
+        remEl.className = 'text-2xl sm:text-3xl font-bold text-holly-600 mt-2';
+        remLabel.className = 'text-xs text-holly-600 font-medium mt-1';
         remLabel.textContent = 'Over budget';
-        remIconWrap.className = 'w-8 h-8 rounded-lg bg-rose-50 text-rose-600 flex items-center justify-center';
-        bar.className = 'h-full bg-rose-500 rounded-full transition-all duration-500';
+        remIconWrap.className = 'w-8 h-8 rounded-lg bg-holly-50 text-holly-600 flex items-center justify-center';
+        bar.className = 'h-full bg-holly-600 rounded-full transition-all duration-500';
       } else if (totalBudget > 0 && remaining <= totalBudget * 0.15) {
-        remEl.className = 'text-2xl sm:text-3xl font-bold text-amber-600 mt-2';
-        remLabel.className = 'text-xs text-amber-600 font-medium mt-1';
+        remEl.className = 'text-2xl sm:text-3xl font-bold text-warmgold-600 mt-2';
+        remLabel.className = 'text-xs text-warmgold-600 font-medium mt-1';
         remLabel.textContent = 'Getting close to limit';
-        remIconWrap.className = 'w-8 h-8 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center';
-        bar.className = 'h-full bg-amber-500 rounded-full transition-all duration-500';
+        remIconWrap.className = 'w-8 h-8 rounded-lg bg-warmgold-50 text-warmgold-600 flex items-center justify-center';
+        bar.className = 'h-full bg-warmgold-500 rounded-full transition-all duration-500';
       } else {
-        remEl.className = 'text-2xl sm:text-3xl font-bold text-emerald-700 mt-2';
-        remLabel.className = 'text-xs text-emerald-600 font-medium mt-1';
+        remEl.className = 'text-2xl sm:text-3xl font-bold text-evergreen-700 mt-2';
+        remLabel.className = 'text-xs text-evergreen-600 font-medium mt-1';
         remLabel.textContent = totalBudget > 0 ? 'Under budget & on track' : 'Add recipients to set a budget';
-        remIconWrap.className = 'w-8 h-8 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center';
+        remIconWrap.className = 'w-8 h-8 rounded-lg bg-evergreen-50 text-evergreen-700 flex items-center justify-center';
         bar.className = 'h-full bg-evergreen-700 rounded-full transition-all duration-500';
       }
 
@@ -628,13 +674,13 @@
       if (selectedRecipientId === 'all') {
         allBtn.className = 'text-xs font-semibold px-3 py-1.5 rounded-full border transition cursor-pointer bg-evergreen-700 text-white border-evergreen-700';
       } else {
-        allBtn.className = 'text-xs font-semibold px-3 py-1.5 rounded-full border transition cursor-pointer bg-white text-slate-600 border-slate-200 hover:bg-slate-50';
+        allBtn.className = 'text-xs font-semibold px-3 py-1.5 rounded-full border transition cursor-pointer bg-snow text-slate-600 border-slate-200 hover:bg-slate-50';
       }
 
       if (state.recipients.length === 0) {
         allBtn.classList.add('hidden');
         grid.innerHTML = `
-          <div class="col-span-full bg-white border border-dashed border-slate-300 rounded-2xl px-6 py-10 text-center">
+          <div class="col-span-full bg-snow border border-dashed border-slate-300 rounded-2xl px-6 py-10 text-center">
             <div class="w-12 h-12 rounded-2xl bg-evergreen-50 text-evergreen-700 flex items-center justify-center mx-auto mb-3">
               <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M18 9v6m3-3h-6m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z"/>
@@ -642,7 +688,7 @@
             </div>
             <h3 class="text-sm font-semibold text-slate-800">No recipients yet</h3>
             <p class="text-xs text-slate-500 mt-1 max-w-sm mx-auto">Add the first person you're shopping for and set their budget to get started.</p>
-            <button onclick="openRecipientModal()" class="mt-4 inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-semibold text-white bg-evergreen-700 hover:bg-evergreen-800 transition cursor-pointer">
+            <button onclick="openRecipientModal()" class="mt-4 inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-semibold text-white bg-holly-600 hover:bg-holly-700 transition cursor-pointer">
               + Add Your First Recipient
             </button>
           </div>
@@ -660,10 +706,10 @@
         const isOver = spent > r.budget;
         const isClose = !isOver && r.budget > 0 && spent >= r.budget * 0.85;
 
-        const barColor = isOver ? 'bg-rose-500' : (isClose ? 'bg-amber-500' : 'bg-evergreen-600');
+        const barColor = isOver ? 'bg-holly-600' : (isClose ? 'bg-warmgold-500' : 'bg-evergreen-600');
         const borderClass = isSelected
-          ? 'border-evergreen-700 ring-2 ring-evergreen-700/15 bg-evergreen-50/40'
-          : 'border-slate-200 bg-white hover:border-slate-300';
+          ? 'border-holly-600 ring-2 ring-holly-600/15 bg-holly-50/50'
+          : 'border-slate-200 bg-snow hover:border-slate-300';
 
         return `
           <div onclick="selectRecipient('${r.id}')" class="rounded-2xl border p-4 shadow-sm transition cursor-pointer flex flex-col justify-between ${borderClass}">
@@ -678,7 +724,7 @@
                     <path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/>
                   </svg>
                 </button>
-                <button onclick="deleteRecipient('${r.id}')" title="Delete person" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition cursor-pointer">
+                <button onclick="deleteRecipient('${r.id}')" title="Delete person" class="p-1.5 rounded-lg text-slate-400 hover:text-holly-600 hover:bg-holly-50 transition cursor-pointer">
                   <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
                   </svg>
@@ -688,7 +734,7 @@
 
             <div class="mt-3">
               <div class="flex items-baseline justify-between text-xs mb-1.5">
-                <span class="font-semibold ${isOver ? 'text-rose-600' : 'text-slate-800'}">${formatCurrency(spent)}</span>
+                <span class="font-semibold ${isOver ? 'text-holly-600' : 'text-slate-800'}">${formatCurrency(spent)}</span>
                 <span class="text-slate-400">of ${formatCurrency(r.budget)}</span>
               </div>
               <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">
@@ -703,7 +749,7 @@
     function getStatusStyle(status) {
       switch (status) {
         case 'Wrapped': return 'bg-evergreen-50 text-evergreen-700 border-evergreen-200';
-        case 'Delivered': return 'bg-sky-50 text-sky-700 border-sky-200';
+        case 'Delivered': return 'bg-holly-50 text-holly-700 border-holly-200';
         case 'Ordered': return 'bg-warmgold-50 text-warmgold-600 border-warmgold-100';
         default: return 'bg-slate-100 text-slate-600 border-slate-200';
       }
@@ -786,9 +832,9 @@
             <td class="px-5 py-3.5 max-w-sm">
               <div class="flex flex-col">
                 ${hasUrl
-                  ? `<a href="${escapeHtml(g.url)}" target="_blank" rel="noopener noreferrer" class="font-semibold text-slate-900 hover:text-evergreen-700 hover:underline inline-flex items-center gap-1.5 group">
+                  ? `<a href="${escapeHtml(g.url)}" target="_blank" rel="noopener noreferrer" class="font-semibold text-slate-900 hover:text-holly-600 hover:underline inline-flex items-center gap-1.5 group">
                       <span class="truncate">${escapeHtml(g.name)}</span>
-                      <svg class="w-3.5 h-3.5 text-slate-400 group-hover:text-evergreen-700 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                      <svg class="w-3.5 h-3.5 text-slate-400 group-hover:text-holly-600 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/>
                       </svg>
                     </a>`
@@ -823,7 +869,7 @@
                     <path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/>
                   </svg>
                 </button>
-                <button onclick="deleteGift('${g.id}')" title="Delete gift" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition cursor-pointer">
+                <button onclick="deleteGift('${g.id}')" title="Delete gift" class="p-1.5 rounded-lg text-slate-400 hover:text-holly-600 hover:bg-holly-50 transition cursor-pointer">
                   <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
                   </svg>
