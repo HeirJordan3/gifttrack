@@ -1,0 +1,1050 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GiftTrack — Gift Organizer & Budget Tracker</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            evergreen: {
+              50: '#F2F7F4',
+              100: '#DCEAE2',
+              200: '#B8D4C5',
+              600: '#2D6A4F',
+              700: '#1B4332',
+              800: '#143326',
+              900: '#0D231A',
+            },
+            warmgold: {
+              50: '#FDF8EE',
+              100: '#F9EBD0',
+              500: '#D49A2A',
+              600: '#B57F1B',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      background-color: #F8F9FA;
+      font-family: 'Inter', system-ui, sans-serif;
+    }
+    /* Custom subtle scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #CBD5E1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94A3B8;
+    }
+  </style>
+</head>
+<body class="text-slate-800 antialiased min-h-screen flex flex-col">
+
+  <!-- Top Navigation Header -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-evergreen-700 text-white flex items-center justify-center shadow-sm">
+          <!-- Gift Icon -->
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M20 12v8a2 2 0 01-2 2H6a2 2 0 01-2-2v-8m16 0H4m16 0a2 2 0 002-2V8a2 2 0 00-2-2H4a2 2 0 00-2 2v2a2 2 0 002 2m8-6v16m0-16a3 3 0 113-3c0 1.5-3 3-3 3zm0 0a3 3 0 10-3-3c0 1.5 3 3 3 3z"/>
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-lg font-bold tracking-tight text-slate-900 leading-none">GiftTrack</h1>
+          <p class="text-[11px] font-medium text-slate-500 mt-0.5">Gift Organizer & Budget Tracker</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 sm:gap-3">
+        <button onclick="exportCSV()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs sm:text-sm font-medium text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 transition cursor-pointer" title="Export all gifts to CSV">
+          <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V4"/>
+          </svg>
+          <span class="hidden sm:inline">Export CSV</span>
+        </button>
+
+        <button onclick="openRecipientModal()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs sm:text-sm font-medium text-evergreen-700 bg-evergreen-50 border border-evergreen-200 hover:bg-evergreen-100 transition cursor-pointer">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M18 9v6m3-3h-6m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z"/>
+          </svg>
+          <span class="hidden sm:inline">Add Person</span>
+        </button>
+
+        <button onclick="openGiftModal()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold text-white bg-evergreen-700 hover:bg-evergreen-800 shadow-sm transition cursor-pointer">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/>
+          </svg>
+          <span>Add Gift</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-8 flex-1 w-full">
+
+    <!-- 1. Top Summary Dashboard -->
+    <section aria-label="Budget Summary" class="space-y-4">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <!-- Total Spent -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Total Spent</span>
+            <span class="w-8 h-8 rounded-lg bg-evergreen-50 text-evergreen-700 flex items-center justify-center">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+              </svg>
+            </span>
+          </div>
+          <p id="statTotalSpent" class="text-2xl sm:text-3xl font-bold text-slate-900 mt-2">$0.00</p>
+          <p id="statPercentUsed" class="text-xs text-slate-500 mt-1">0% of total budget</p>
+        </div>
+
+        <!-- Total Budget -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Total Budget</span>
+            <span class="w-8 h-8 rounded-lg bg-slate-100 text-slate-600 flex items-center justify-center">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"/>
+              </svg>
+            </span>
+          </div>
+          <p id="statTotalBudget" class="text-2xl sm:text-3xl font-bold text-slate-900 mt-2">$0.00</p>
+          <p id="statRecipientCount" class="text-xs text-slate-500 mt-1">Across 0 recipients</p>
+        </div>
+
+        <!-- Remaining Budget -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Remaining</span>
+            <span id="statRemainingIconWrap" class="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+              </svg>
+            </span>
+          </div>
+          <p id="statRemaining" class="text-2xl sm:text-3xl font-bold text-emerald-700 mt-2">$0.00</p>
+          <p id="statRemainingLabel" class="text-xs text-emerald-600 font-medium mt-1">On track</p>
+        </div>
+
+        <!-- Total Gifts -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Total Gifts</span>
+            <span class="w-8 h-8 rounded-lg bg-warmgold-50 text-warmgold-600 flex items-center justify-center">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/>
+              </svg>
+            </span>
+          </div>
+          <p id="statTotalGifts" class="text-2xl sm:text-3xl font-bold text-slate-900 mt-2">0</p>
+          <p id="statGiftBreakdown" class="text-xs text-slate-500 mt-1 truncate">0 ideas · 0 ordered · 0 wrapped</p>
+        </div>
+      </div>
+
+      <!-- Overall Budget Progress Bar -->
+      <div class="bg-white rounded-2xl border border-slate-200 px-5 py-3.5 shadow-sm">
+        <div class="flex items-center justify-between text-xs font-medium text-slate-600 mb-2">
+          <span>Overall Budget Progress</span>
+          <span id="overallBarText">$0.00 / $0.00</span>
+        </div>
+        <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+          <div id="overallProgressBar" class="h-full bg-evergreen-700 rounded-full transition-all duration-500" style="width: 0%"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. Recipients & Budget Breakdown -->
+    <section aria-label="Recipients">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+        <div>
+          <h2 class="text-base font-bold text-slate-900">Recipients & Budgets</h2>
+          <p class="text-xs text-slate-500">Click a person to filter the gift list below.</p>
+        </div>
+        <button onclick="selectRecipient('all')" id="allRecipientsBtn" class="text-xs font-semibold px-3 py-1.5 rounded-full border transition cursor-pointer bg-evergreen-700 text-white border-evergreen-700">
+          Show All Recipients
+        </button>
+      </div>
+
+      <div id="recipientsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+        <!-- Rendered by JS -->
+      </div>
+    </section>
+
+    <!-- 3. Gift List Section -->
+    <section aria-label="Gift List" class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+      <!-- Toolbar -->
+      <div class="p-4 sm:p-5 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="flex items-center gap-2">
+          <h2 class="text-base font-bold text-slate-900" id="giftListTitle">All Gifts</h2>
+          <span id="giftListCountBadge" class="text-xs font-semibold bg-slate-100 text-slate-600 px-2 py-0.5 rounded-full">0</span>
+        </div>
+
+        <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+          <!-- Search -->
+          <div class="relative">
+            <svg class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+            </svg>
+            <input
+              type="text"
+              id="searchInput"
+              oninput="render()"
+              placeholder="Search gifts or notes..."
+              class="w-full sm:w-56 pl-9 pr-3 py-2 text-sm border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-evergreen-600/20 focus:border-evergreen-600 transition"
+            />
+          </div>
+
+          <!-- Status Filter -->
+          <select
+            id="statusFilter"
+            onchange="render()"
+            class="px-3 py-2 text-sm border border-slate-200 rounded-lg bg-white text-slate-700 focus:outline-none focus:ring-2 focus:ring-evergreen-600/20 focus:border-evergreen-600 transition cursor-pointer"
+          >
+            <option value="all">All Statuses</option>
+            <option value="Idea">Idea</option>
+            <option value="Ordered">Ordered</option>
+            <option value="Delivered">Delivered</option>
+            <option value="Wrapped">Wrapped</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Gift Table / List -->
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse">
+          <thead>
+            <tr class="bg-slate-50/80 border-b border-slate-100 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+              <th class="px-5 py-3">Gift</th>
+              <th class="px-4 py-3">Recipient</th>
+              <th class="px-4 py-3">Price</th>
+              <th class="px-4 py-3">Status</th>
+              <th class="px-5 py-3 text-right">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="giftTableBody" class="divide-y divide-slate-100 text-sm">
+            <!-- Rendered by JS -->
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Empty State -->
+      <div id="emptyState" class="hidden py-14 px-6 text-center">
+        <div class="w-12 h-12 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-3">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M20 12v8a2 2 0 01-2 2H6a2 2 0 01-2-2v-8m16 0H4m16 0a2 2 0 002-2V8a2 2 0 00-2-2H4a2 2 0 00-2 2v2a2 2 0 002 2"/>
+          </svg>
+        </div>
+        <h3 class="text-sm font-semibold text-slate-800">No gifts found</h3>
+        <p class="text-xs text-slate-500 mt-1 max-w-xs mx-auto">Try adjusting your search or filter, or add a new gift using an Amazon link.</p>
+        <button onclick="openGiftModal()" class="mt-4 inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-semibold text-white bg-evergreen-700 hover:bg-evergreen-800 transition cursor-pointer">
+          + Add Your First Gift
+        </button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Subtle Footer -->
+  <footer class="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-400">
+    <p>All data is saved locally in your browser via <code class="font-mono text-slate-500">localStorage</code>.</p>
+    <div class="flex items-center gap-4">
+      <button onclick="resetSampleData()" class="hover:text-evergreen-700 underline underline-offset-2 transition cursor-pointer">Restore Sample Data</button>
+      <button onclick="clearAllData()" class="hover:text-rose-600 underline underline-offset-2 transition cursor-pointer">Clear All Data</button>
+    </div>
+  </footer>
+
+  <!-- ================= MODALS ================= -->
+
+  <!-- Add / Edit Gift Modal -->
+  <div id="giftModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/40 backdrop-blur-[2px]">
+    <div class="bg-white rounded-2xl shadow-xl border border-slate-200 w-full max-w-lg overflow-hidden animate-in">
+      <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+        <h3 id="giftModalTitle" class="text-base font-bold text-slate-900">Add a New Gift</h3>
+        <button onclick="closeGiftModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition cursor-pointer">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+
+      <form id="giftForm" onsubmit="saveGift(event)" class="p-6 space-y-4">
+        <input type="hidden" id="giftId" />
+
+        <!-- Amazon Link Parser -->
+        <div>
+          <label for="giftUrl" class="block text-xs font-semibold text-slate-700 mb-1.5">
+            Amazon Link <span class="font-normal text-slate-400">(optional — auto-fills name)</span>
+          </label>
+          <div class="relative">
+            <input
+              type="url"
+              id="giftUrl"
+              oninput="handleUrlPaste(this.value)"
+              placeholder="https://www.amazon.com/Product-Name/dp/B0..."
+              class="w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-evergreen-600/20 focus:border-evergreen-600 transition"
+            />
+          </div>
+          <!-- ASIN / Parse feedback -->
+          <div id="urlParseBadge" class="hidden mt-2 flex items-center gap-2 text-xs text-evergreen-700 bg-evergreen-50 border border-evergreen-200 rounded-lg px-3 py-1.5">
+            <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
+            </svg>
+            <span id="urlParseText">Parsed product name from link!</span>
+          </div>
+          <p class="text-[11px] text-slate-500 mt-1.5 leading-relaxed">
+            <strong>Heads up:</strong> Amazon blocks direct browser scraping, so GiftTrack automatically extracts the product name &amp; ASIN from your link—just pop in the price below.
+          </p>
+        </div>
+
+        <!-- Gift Name -->
+        <div>
+          <label for="giftName" class="block text-xs font-semibold text-slate-700 mb-1.5">Gift Name *</label>
+          <input
+            type="text"
+            id="giftName"
+            required
+            placeholder="e.g., Apple AirPods Pro (2nd Gen)"
+            class="w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-evergreen-600/20 focus:border-evergreen-600 transition"
+          />
+        </div>
+
+        <!-- Price & Status -->
+        <div class="grid grid-cols-2 gap-3.5">
+          <div>
+            <label for="giftPrice" class="block text-xs font-semibold text-slate-700 mb-1.5">Price ($) *</label>
+            <input
+              type="number"
+              id="giftPrice"
+              step="0.01"
+              min="0"
+              required
+              placeholder="0.00"
+              class="w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-evergreen-600/20 focus:border-evergreen-600 transition"
+            />
+          </div>
+
+          <div>
+            <label for="giftStatus" class="block text-xs font-semibold text-slate-700 mb-1.5">Status</label>
+            <select
+              id="giftStatus"
+              class="w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-evergreen-600/20 focus:border-evergreen-600 transition cursor-pointer"
+            >
+              <option value="Idea">Idea</option>
+              <option value="Ordered">Ordered</option>
+              <option value="Delivered">Delivered</option>
+              <option value="Wrapped">Wrapped</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Recipient -->
+        <div>
+          <label for="giftRecipient" class="block text-xs font-semibold text-slate-700 mb-1.5">Recipient *</label>
+          <select
+            id="giftRecipient"
+            required
+            class="w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-evergreen-600/20 focus:border-evergreen-600 transition cursor-pointer"
+          >
+            <!-- Populated dynamically -->
+          </select>
+        </div>
+
+        <!-- Notes -->
+        <div>
+          <label for="giftNotes" class="block text-xs font-semibold text-slate-700 mb-1.5">Notes <span class="font-normal text-slate-400">(optional)</span></label>
+          <input
+            type="text"
+            id="giftNotes"
+            placeholder="Size, color, wrapping note..."
+            class="w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-evergreen-600/20 focus:border-evergreen-600 transition"
+          />
+        </div>
+
+        <div class="pt-2 flex items-center justify-end gap-2.5">
+          <button type="button" onclick="closeGiftModal()" class="px-4 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100 transition cursor-pointer">
+            Cancel
+          </button>
+          <button type="submit" class="px-5 py-2.5 rounded-xl text-sm font-semibold text-white bg-evergreen-700 hover:bg-evergreen-800 shadow-sm transition cursor-pointer">
+            Save Gift
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Add / Edit Recipient Modal -->
+  <div id="recipientModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/40 backdrop-blur-[2px]">
+    <div class="bg-white rounded-2xl shadow-xl border border-slate-200 w-full max-w-sm overflow-hidden">
+      <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+        <h3 id="recipientModalTitle" class="text-base font-bold text-slate-900">Add Recipient</h3>
+        <button onclick="closeRecipientModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition cursor-pointer">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+
+      <form id="recipientForm" onsubmit="saveRecipient(event)" class="p-6 space-y-4">
+        <input type="hidden" id="recipientId" />
+
+        <div>
+          <label for="recipientName" class="block text-xs font-semibold text-slate-700 mb-1.5">Name *</label>
+          <input
+            type="text"
+            id="recipientName"
+            required
+            placeholder="e.g., Mom, Alex, Grandma"
+            class="w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-evergreen-600/20 focus:border-evergreen-600 transition"
+          />
+        </div>
+
+        <div>
+          <label for="recipientBudget" class="block text-xs font-semibold text-slate-700 mb-1.5">Budget Target ($) *</label>
+          <input
+            type="number"
+            id="recipientBudget"
+            step="1"
+            min="0"
+            required
+            placeholder="100"
+            class="w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-evergreen-600/20 focus:border-evergreen-600 transition"
+          />
+        </div>
+
+        <div class="pt-2 flex items-center justify-end gap-2.5">
+          <button type="button" onclick="closeRecipientModal()" class="px-4 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100 transition cursor-pointer">
+            Cancel
+          </button>
+          <button type="submit" class="px-5 py-2.5 rounded-xl text-sm font-semibold text-white bg-evergreen-700 hover:bg-evergreen-800 shadow-sm transition cursor-pointer">
+            Save Person
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden items-center gap-2 bg-slate-900 text-white text-xs font-medium px-4 py-3 rounded-xl shadow-lg">
+    <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
+    </svg>
+    <span id="toastText">Saved!</span>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'gifttrack_data_v1';
+
+    const DEFAULT_DATA = {
+      recipients: [
+        { id: 'r1', name: 'Mom', budget: 150 },
+        { id: 'r2', name: 'Dad', budget: 120 },
+        { id: 'r3', name: 'Best Friend', budget: 80 }
+      ],
+      gifts: [
+        {
+          id: 'g1',
+          name: 'Ember Temperature Control Smart Mug 2, 10 oz',
+          url: 'https://www.amazon.com/Ember-Temperature-Control-Smart-Mug/dp/B07NQRM6ZN',
+          price: 99.95,
+          recipientId: 'r1',
+          status: 'Wrapped',
+          notes: 'Black, 10 oz'
+        },
+        {
+          id: 'g2',
+          name: 'Lodge Pre-Seasoned Cast Iron Skillet 12 Inch',
+          url: 'https://www.amazon.com/Lodge-Skillet-Pre-Seasoned-Ready-Stove/dp/B00006JSUB',
+          price: 29.90,
+          recipientId: 'r2',
+          status: 'Delivered',
+          notes: 'Needs gift bag'
+        },
+        {
+          id: 'g3',
+          name: 'Carhartt Knit Cuffed Beanie Hat',
+          url: 'https://www.amazon.com/Carhartt-Mens-Knit-Cuffed-Beanie/dp/B002G9UDYG',
+          price: 19.99,
+          recipientId: 'r2',
+          status: 'Ordered',
+          notes: 'Forest green'
+        },
+        {
+          id: 'g4',
+          name: 'Fellow Atmos Vacuum Coffee Canister Matte Black',
+          url: 'https://www.amazon.com/Fellow-Vacuum-Canister-Coffee-Storage/dp/B07Y9415R3',
+          price: 39.95,
+          recipientId: 'r3',
+          status: 'Idea',
+          notes: '0.7L size'
+        }
+      ]
+    };
+
+    let state = loadState();
+    let selectedRecipientId = 'all';
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed.recipients) && Array.isArray(parsed.gifts)) {
+            return parsed;
+          }
+        }
+      } catch (e) {
+        console.error('Failed to load from localStorage', e);
+      }
+      return JSON.parse(JSON.stringify(DEFAULT_DATA));
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        console.error('Failed to save to localStorage', e);
+      }
+    }
+
+    function formatCurrency(num) {
+      return new Intl.NumberFormat('en-US', {
+        style: 'currency',
+        currency: 'USD'
+      }).format(Number(num) || 0);
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toastText').textContent = msg;
+      toast.classList.remove('hidden');
+      toast.classList.add('flex');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => {
+        toast.classList.add('hidden');
+        toast.classList.remove('flex');
+      }, 2600);
+    }
+
+    // Parse Amazon URL for Product Title & ASIN
+    function parseAmazonUrl(urlStr) {
+      if (!urlStr) return null;
+      try {
+        const url = new URL(urlStr.trim());
+        const path = url.pathname;
+        // Extract ASIN (10 alphanumeric chars after /dp/ or /gp/product/)
+        const asinMatch = path.match(/\/(?:dp|gp\/product)\/([A-Z0-9]{10})/i);
+        const asin = asinMatch ? asinMatch[1].toUpperCase() : null;
+
+        // Extract slug before /dp/
+        let title = null;
+        const slugMatch = path.match(/^\/([^/]+)\/(?:dp|gp\/product)\//i);
+        if (slugMatch && slugMatch[1]) {
+          title = decodeURIComponent(slugMatch[1])
+            .replace(/[-_]+/g, ' ')
+            .replace(/\s+/g, ' ')
+            .trim();
+        }
+        if (title || asin) {
+          return { title, asin };
+        }
+      } catch (e) {
+        return null;
+      }
+      return null;
+    }
+
+    function handleUrlPaste(value) {
+      const badge = document.getElementById('urlParseBadge');
+      const badgeText = document.getElementById('urlParseText');
+      const nameInput = document.getElementById('giftName');
+      const parsed = parseAmazonUrl(value);
+
+      if (parsed && (parsed.title || parsed.asin)) {
+        if (parsed.title && !nameInput.dataset.manualEdit) {
+          nameInput.value = parsed.title;
+        }
+        let parts = [];
+        if (parsed.title) parts.push('Auto-filled gift name from URL');
+        if (parsed.asin) parts.push(`ASIN: ${parsed.asin}`);
+        badgeText.textContent = parts.join(' • ');
+        badge.classList.remove('hidden');
+      } else {
+        badge.classList.add('hidden');
+      }
+    }
+
+    // Track if user manually types in name field
+    document.getElementById('giftName').addEventListener('input', (e) => {
+      if (e.target.value.trim() !== '') {
+        e.target.dataset.manualEdit = 'true';
+      } else {
+        delete e.target.dataset.manualEdit;
+      }
+    });
+
+    // Render Everything
+    function render() {
+      renderSummary();
+      renderRecipients();
+      renderGifts();
+    }
+
+    function renderSummary() {
+      const totalSpent = state.gifts.reduce((sum, g) => sum + (Number(g.price) || 0), 0);
+      const totalBudget = state.recipients.reduce((sum, r) => sum + (Number(r.budget) || 0), 0);
+      const remaining = totalBudget - totalSpent;
+      const pct = totalBudget > 0 ? (totalSpent / totalBudget) * 100 : 0;
+
+      document.getElementById('statTotalSpent').textContent = formatCurrency(totalSpent);
+      document.getElementById('statPercentUsed').textContent = `${Math.round(pct)}% of total budget`;
+      document.getElementById('statTotalBudget').textContent = formatCurrency(totalBudget);
+      document.getElementById('statRecipientCount').textContent = `Across ${state.recipients.length} recipient${state.recipients.length === 1 ? '' : 's'}`;
+
+      const remEl = document.getElementById('statRemaining');
+      const remLabel = document.getElementById('statRemainingLabel');
+      const remIconWrap = document.getElementById('statRemainingIconWrap');
+      const bar = document.getElementById('overallProgressBar');
+
+      remEl.textContent = remaining < 0 ? `-${formatCurrency(Math.abs(remaining))}` : formatCurrency(remaining);
+
+      if (remaining < 0) {
+        remEl.className = 'text-2xl sm:text-3xl font-bold text-rose-600 mt-2';
+        remLabel.className = 'text-xs text-rose-600 font-medium mt-1';
+        remLabel.textContent = 'Over budget';
+        remIconWrap.className = 'w-8 h-8 rounded-lg bg-rose-50 text-rose-600 flex items-center justify-center';
+        bar.className = 'h-full bg-rose-500 rounded-full transition-all duration-500';
+      } else if (totalBudget > 0 && remaining <= totalBudget * 0.15) {
+        remEl.className = 'text-2xl sm:text-3xl font-bold text-amber-600 mt-2';
+        remLabel.className = 'text-xs text-amber-600 font-medium mt-1';
+        remLabel.textContent = 'Getting close to limit';
+        remIconWrap.className = 'w-8 h-8 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center';
+        bar.className = 'h-full bg-amber-500 rounded-full transition-all duration-500';
+      } else {
+        remEl.className = 'text-2xl sm:text-3xl font-bold text-emerald-700 mt-2';
+        remLabel.className = 'text-xs text-emerald-600 font-medium mt-1';
+        remLabel.textContent = 'Under budget & on track';
+        remIconWrap.className = 'w-8 h-8 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center';
+        bar.className = 'h-full bg-evergreen-700 rounded-full transition-all duration-500';
+      }
+
+      bar.style.width = `${Math.min(Math.max(pct, 0), 100)}%`;
+      document.getElementById('overallBarText').textContent = `${formatCurrency(totalSpent)} / ${formatCurrency(totalBudget)}`;
+
+      // Gift counts
+      const ideas = state.gifts.filter(g => g.status === 'Idea').length;
+      const ordered = state.gifts.filter(g => g.status === 'Ordered' || g.status === 'Delivered').length;
+      const wrapped = state.gifts.filter(g => g.status === 'Wrapped').length;
+      document.getElementById('statTotalGifts').textContent = state.gifts.length;
+      document.getElementById('statGiftBreakdown').textContent = `${ideas} ideas · ${ordered} bought · ${wrapped} wrapped`;
+    }
+
+    function renderRecipients() {
+      const grid = document.getElementById('recipientsGrid');
+      const allBtn = document.getElementById('allRecipientsBtn');
+
+      if (selectedRecipientId === 'all') {
+        allBtn.className = 'text-xs font-semibold px-3 py-1.5 rounded-full border transition cursor-pointer bg-evergreen-700 text-white border-evergreen-700';
+      } else {
+        allBtn.className = 'text-xs font-semibold px-3 py-1.5 rounded-full border transition cursor-pointer bg-white text-slate-600 border-slate-200 hover:bg-slate-50';
+      }
+
+      if (state.recipients.length === 0) {
+        grid.innerHTML = `
+          <div class="col-span-full bg-white border border-dashed border-slate-300 rounded-2xl p-6 text-center text-sm text-slate-500">
+            No recipients yet. Click <strong>Add Person</strong> to start tracking budgets.
+          </div>
+        `;
+        return;
+      }
+
+      grid.innerHTML = state.recipients.map(r => {
+        const personGifts = state.gifts.filter(g => g.recipientId === r.id);
+        const spent = personGifts.reduce((s, g) => s + (Number(g.price) || 0), 0);
+        const pct = r.budget > 0 ? (spent / r.budget) * 100 : (spent > 0 ? 100 : 0);
+        const isSelected = selectedRecipientId === r.id;
+        const isOver = spent > r.budget;
+        const isClose = !isOver && r.budget > 0 && spent >= r.budget * 0.85;
+
+        const barColor = isOver ? 'bg-rose-500' : (isClose ? 'bg-amber-500' : 'bg-evergreen-600');
+        const borderClass = isSelected
+          ? 'border-evergreen-700 ring-2 ring-evergreen-700/15 bg-evergreen-50/40'
+          : 'border-slate-200 bg-white hover:border-slate-300';
+
+        return `
+          <div onclick="selectRecipient('${r.id}')" class="rounded-2xl border p-4 shadow-sm transition cursor-pointer flex flex-col justify-between ${borderClass}">
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0">
+                <h3 class="text-sm font-bold text-slate-900 truncate">${escapeHtml(r.name)}</h3>
+                <p class="text-[11px] text-slate-500 mt-0.5">${personGifts.length} gift${personGifts.length === 1 ? '' : 's'}</p>
+              </div>
+              <div class="flex items-center gap-1" onclick="event.stopPropagation()">
+                <button onclick="openRecipientModal('${r.id}')" title="Edit person" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition cursor-pointer">
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/>
+                  </svg>
+                </button>
+                <button onclick="deleteRecipient('${r.id}')" title="Delete person" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition cursor-pointer">
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+                  </svg>
+                </button>
+              </div>
+            </div>
+
+            <div class="mt-3">
+              <div class="flex items-baseline justify-between text-xs mb-1.5">
+                <span class="font-semibold ${isOver ? 'text-rose-600' : 'text-slate-800'}">${formatCurrency(spent)}</span>
+                <span class="text-slate-400">of ${formatCurrency(r.budget)}</span>
+              </div>
+              <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">
+                <div class="h-full rounded-full transition-all duration-300 ${barColor}" style="width: ${Math.min(pct, 100)}%"></div>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function getStatusStyle(status) {
+      switch (status) {
+        case 'Wrapped': return 'bg-evergreen-50 text-evergreen-700 border-evergreen-200';
+        case 'Delivered': return 'bg-sky-50 text-sky-700 border-sky-200';
+        case 'Ordered': return 'bg-warmgold-50 text-warmgold-600 border-warmgold-100';
+        default: return 'bg-slate-100 text-slate-600 border-slate-200';
+      }
+    }
+
+    function renderGifts() {
+      const tbody = document.getElementById('giftTableBody');
+      const empty = document.getElementById('emptyState');
+      const search = (document.getElementById('searchInput').value || '').toLowerCase().trim();
+      const statusFilter = document.getElementById('statusFilter').value;
+
+      const selectedPerson = state.recipients.find(r => r.id === selectedRecipientId);
+      document.getElementById('giftListTitle').textContent = selectedPerson ? `Gifts for ${selectedPerson.name}` : 'All Gifts';
+
+      const filtered = state.gifts.filter(g => {
+        if (selectedRecipientId !== 'all' && g.recipientId !== selectedRecipientId) return false;
+        if (statusFilter !== 'all' && g.status !== statusFilter) return false;
+        if (search) {
+          const hay = `${g.name} ${g.notes || ''}`.toLowerCase();
+          if (!hay.includes(search)) return false;
+        }
+        return true;
+      });
+
+      document.getElementById('giftListCountBadge').textContent = filtered.length;
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = '';
+        empty.classList.remove('hidden');
+        return;
+      }
+
+      empty.classList.add('hidden');
+      tbody.innerHTML = filtered.map(g => {
+        const recipient = state.recipients.find(r => r.id === g.recipientId);
+        const recipientName = recipient ? recipient.name : 'Unassigned';
+        const hasUrl = g.url && g.url.trim() !== '';
+
+        return `
+          <tr class="hover:bg-slate-50/70 transition">
+            <td class="px-5 py-3.5 max-w-sm">
+              <div class="flex flex-col">
+                ${hasUrl
+                  ? `<a href="${escapeHtml(g.url)}" target="_blank" rel="noopener noreferrer" class="font-semibold text-slate-900 hover:text-evergreen-700 hover:underline inline-flex items-center gap-1.5 group">
+                      <span class="truncate">${escapeHtml(g.name)}</span>
+                      <svg class="w-3.5 h-3.5 text-slate-400 group-hover:text-evergreen-700 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/>
+                      </svg>
+                    </a>`
+                  : `<span class="font-semibold text-slate-900 truncate">${escapeHtml(g.name)}</span>`
+                }
+                ${g.notes ? `<span class="text-xs text-slate-500 mt-0.5 truncate">${escapeHtml(g.notes)}</span>` : ''}
+              </div>
+            </td>
+            <td class="px-4 py-3.5 whitespace-nowrap">
+              <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-slate-100 text-slate-700">
+                ${escapeHtml(recipientName)}
+              </span>
+            </td>
+            <td class="px-4 py-3.5 whitespace-nowrap font-semibold text-slate-900">
+              ${formatCurrency(g.price)}
+            </td>
+            <td class="px-4 py-3.5 whitespace-nowrap">
+              <select
+                onchange="updateGiftStatus('${g.id}', this.value)"
+                class="text-xs font-semibold px-2.5 py-1.5 rounded-lg border cursor-pointer focus:outline-none focus:ring-2 focus:ring-evergreen-600/20 ${getStatusStyle(g.status)}"
+              >
+                <option value="Idea" ${g.status === 'Idea' ? 'selected' : ''}>Idea</option>
+                <option value="Ordered" ${g.status === 'Ordered' ? 'selected' : ''}>Ordered</option>
+                <option value="Delivered" ${g.status === 'Delivered' ? 'selected' : ''}>Delivered</option>
+                <option value="Wrapped" ${g.status === 'Wrapped' ? 'selected' : ''}>Wrapped</option>
+              </select>
+            </td>
+            <td class="px-5 py-3.5 whitespace-nowrap text-right">
+              <div class="inline-flex items-center gap-1">
+                <button onclick="openGiftModal('${g.id}')" title="Edit gift" class="p-1.5 rounded-lg text-slate-400 hover:text-evergreen-700 hover:bg-evergreen-50 transition cursor-pointer">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/>
+                  </svg>
+                </button>
+                <button onclick="deleteGift('${g.id}')" title="Delete gift" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition cursor-pointer">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+                  </svg>
+                </button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function selectRecipient(id) {
+      selectedRecipientId = id;
+      render();
+    }
+
+    function updateGiftStatus(id, newStatus) {
+      const gift = state.gifts.find(g => g.id === id);
+      if (gift) {
+        gift.status = newStatus;
+        saveState();
+        render();
+        showToast(`Status updated to "${newStatus}"`);
+      }
+    }
+
+    // Gift Modal Controls
+    function openGiftModal(editId = null) {
+      if (state.recipients.length === 0) {
+        showToast('Add a recipient first!');
+        openRecipientModal();
+        return;
+      }
+
+      const modal = document.getElementById('giftModal');
+      const form = document.getElementById('giftForm');
+      const recSelect = document.getElementById('giftRecipient');
+      const badge = document.getElementById('urlParseBadge');
+      const nameInput = document.getElementById('giftName');
+
+      form.reset();
+      badge.classList.add('hidden');
+      delete nameInput.dataset.manualEdit;
+
+      recSelect.innerHTML = state.recipients
+        .map(r => `<option value="${r.id}">${escapeHtml(r.name)}</option>`)
+        .join('');
+
+      if (editId) {
+        const g = state.gifts.find(item => item.id === editId);
+        if (!g) return;
+        document.getElementById('giftModalTitle').textContent = 'Edit Gift';
+        document.getElementById('giftId').value = g.id;
+        document.getElementById('giftUrl').value = g.url || '';
+        nameInput.value = g.name;
+        nameInput.dataset.manualEdit = 'true';
+        document.getElementById('giftPrice').value = g.price;
+        document.getElementById('giftStatus').value = g.status;
+        document.getElementById('giftRecipient').value = g.recipientId;
+        document.getElementById('giftNotes').value = g.notes || '';
+      } else {
+        document.getElementById('giftModalTitle').textContent = 'Add a New Gift';
+        document.getElementById('giftId').value = '';
+        if (selectedRecipientId !== 'all') {
+          recSelect.value = selectedRecipientId;
+        }
+      }
+
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeGiftModal() {
+      const modal = document.getElementById('giftModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function saveGift(e) {
+      e.preventDefault();
+      const id = document.getElementById('giftId').value;
+      const giftObj = {
+        id: id || 'g_' + Date.now(),
+        name: document.getElementById('giftName').value.trim(),
+        url: document.getElementById('giftUrl').value.trim(),
+        price: parseFloat(document.getElementById('giftPrice').value) || 0,
+        status: document.getElementById('giftStatus').value,
+        recipientId: document.getElementById('giftRecipient').value,
+        notes: document.getElementById('giftNotes').value.trim()
+      };
+
+      if (id) {
+        const idx = state.gifts.findIndex(g => g.id === id);
+        if (idx !== -1) state.gifts[idx] = giftObj;
+        showToast('Gift updated');
+      } else {
+        state.gifts.unshift(giftObj);
+        showToast('Gift added!');
+      }
+
+      saveState();
+      closeGiftModal();
+      render();
+    }
+
+    function deleteGift(id) {
+      state.gifts = state.gifts.filter(g => g.id !== id);
+      saveState();
+      render();
+      showToast('Gift removed');
+    }
+
+    // Recipient Modal Controls
+    function openRecipientModal(editId = null) {
+      const modal = document.getElementById('recipientModal');
+      document.getElementById('recipientForm').reset();
+
+      if (editId) {
+        const r = state.recipients.find(item => item.id === editId);
+        if (!r) return;
+        document.getElementById('recipientModalTitle').textContent = 'Edit Recipient';
+        document.getElementById('recipientId').value = r.id;
+        document.getElementById('recipientName').value = r.name;
+        document.getElementById('recipientBudget').value = r.budget;
+      } else {
+        document.getElementById('recipientModalTitle').textContent = 'Add Recipient';
+        document.getElementById('recipientId').value = '';
+      }
+
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeRecipientModal() {
+      const modal = document.getElementById('recipientModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function saveRecipient(e) {
+      e.preventDefault();
+      const id = document.getElementById('recipientId').value;
+      const obj = {
+        id: id || 'r_' + Date.now(),
+        name: document.getElementById('recipientName').value.trim(),
+        budget: parseFloat(document.getElementById('recipientBudget').value) || 0
+      };
+
+      if (id) {
+        const idx = state.recipients.findIndex(r => r.id === id);
+        if (idx !== -1) state.recipients[idx] = obj;
+        showToast('Recipient updated');
+      } else {
+        state.recipients.push(obj);
+        showToast('Recipient added!');
+      }
+
+      saveState();
+      closeRecipientModal();
+      render();
+    }
+
+    function deleteRecipient(id) {
+      const r = state.recipients.find(item => item.id === id);
+      if (!r) return;
+      state.recipients = state.recipients.filter(item => item.id !== id);
+      state.gifts = state.gifts.filter(g => g.recipientId !== id);
+      if (selectedRecipientId === id) selectedRecipientId = 'all';
+      saveState();
+      render();
+      showToast(`Removed ${r.name}`);
+    }
+
+    // Export CSV
+    function exportCSV() {
+      if (state.gifts.length === 0) {
+        showToast('No gifts to export');
+        return;
+      }
+      const headers = ['Gift Name', 'Recipient', 'Price', 'Status', 'Amazon Link', 'Notes'];
+      const rows = state.gifts.map(g => {
+        const r = state.recipients.find(item => item.id === g.recipientId);
+        return [
+          g.name,
+          r ? r.name : 'Unassigned',
+          Number(g.price).toFixed(2),
+          g.status,
+          g.url || '',
+          g.notes || ''
+        ].map(val => `"${String(val).replace(/"/g, '""')}"`).join(',');
+      });
+
+      const csv = [headers.join(','), ...rows].join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(blob);
+      link.download = `gifttrack-export-${new Date().toISOString().slice(0, 10)}.csv`;
+      link.click();
+      showToast('Exported CSV!');
+    }
+
+    function resetSampleData() {
+      state = JSON.parse(JSON.stringify(DEFAULT_DATA));
+      selectedRecipientId = 'all';
+      saveState();
+      render();
+      showToast('Sample data restored');
+    }
+
+    function clearAllData() {
+      state = { recipients: [], gifts: [] };
+      selectedRecipientId = 'all';
+      saveState();
+      render();
+      showToast('All data cleared');
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    // Initial render
+    window.addEventListener('DOMContentLoaded', () => {
+      render();
+    });
+  </script>
+</body>
+</html>
