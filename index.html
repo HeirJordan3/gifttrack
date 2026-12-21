@@ -442,6 +442,67 @@
     </div>
   </div>
 
+  <!-- View Gift Modal -->
+  <div id="giftViewModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-evergreen-900/50 backdrop-blur-[2px]">
+    <div class="bg-snow rounded-2xl shadow-xl border border-slate-200 w-full max-w-lg overflow-hidden">
+      <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+        <h3 class="text-base font-bold text-slate-900">Gift Details</h3>
+        <button onclick="closeGiftView()" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition cursor-pointer" title="Close">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+
+      <div class="p-6 space-y-5">
+        <div>
+          <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Gift</p>
+          <h4 id="giftViewName" class="text-lg font-bold text-slate-900 mt-1"></h4>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3.5">
+          <div class="rounded-xl border border-slate-200 bg-cream-50 px-3.5 py-3">
+            <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Recipient</p>
+            <p id="giftViewRecipient" class="text-sm font-semibold text-slate-900 mt-1"></p>
+          </div>
+          <div class="rounded-xl border border-slate-200 bg-cream-50 px-3.5 py-3">
+            <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Price</p>
+            <p id="giftViewPrice" class="text-sm font-semibold text-slate-900 mt-1"></p>
+          </div>
+        </div>
+
+        <div>
+          <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1.5">Status</p>
+          <span id="giftViewStatus" class="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-semibold border"></span>
+        </div>
+
+        <div>
+          <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1.5">Notes</p>
+          <p id="giftViewNotes" class="text-sm text-slate-700"></p>
+        </div>
+
+        <div id="giftViewLinkWrap" class="hidden">
+          <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1.5">Amazon Link</p>
+          <a id="giftViewLink" href="#" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 text-sm font-semibold text-holly-600 hover:text-holly-700 hover:underline break-all">
+            <span id="giftViewLinkText"></span>
+            <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/>
+            </svg>
+          </a>
+        </div>
+
+        <div class="pt-1 flex items-center justify-end gap-2.5">
+          <button type="button" onclick="closeGiftView()" class="px-4 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100 transition cursor-pointer">
+            Close
+          </button>
+          <button type="button" id="giftViewEditBtn" class="px-5 py-2.5 rounded-xl text-sm font-semibold text-white bg-holly-600 hover:bg-holly-700 shadow-sm transition cursor-pointer">
+            Edit Gift
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- Add / Edit Recipient Modal -->
   <div id="recipientModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-evergreen-900/50 backdrop-blur-[2px]">
     <div class="bg-snow rounded-2xl shadow-xl border border-slate-200 w-full max-w-sm overflow-hidden">
@@ -828,18 +889,17 @@
         const hasUrl = g.url && g.url.trim() !== '';
 
         return `
-          <tr class="hover:bg-slate-50/70 transition">
+          <tr class="hover:bg-slate-50/70 transition cursor-pointer" onclick="openGiftView('${g.id}')" title="View gift">
             <td class="px-5 py-3.5 max-w-sm">
               <div class="flex flex-col">
-                ${hasUrl
-                  ? `<a href="${escapeHtml(g.url)}" target="_blank" rel="noopener noreferrer" class="font-semibold text-slate-900 hover:text-holly-600 hover:underline inline-flex items-center gap-1.5 group">
-                      <span class="truncate">${escapeHtml(g.name)}</span>
-                      <svg class="w-3.5 h-3.5 text-slate-400 group-hover:text-holly-600 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <span class="font-semibold text-slate-900 truncate inline-flex items-center gap-1.5">
+                  ${escapeHtml(g.name)}
+                  ${hasUrl
+                    ? `<svg class="w-3.5 h-3.5 text-slate-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/>
-                      </svg>
-                    </a>`
-                  : `<span class="font-semibold text-slate-900 truncate">${escapeHtml(g.name)}</span>`
-                }
+                      </svg>`
+                    : ''}
+                </span>
                 ${g.notes ? `<span class="text-xs text-slate-500 mt-0.5 truncate">${escapeHtml(g.notes)}</span>` : ''}
               </div>
             </td>
@@ -851,7 +911,7 @@
             <td class="px-4 py-3.5 whitespace-nowrap font-semibold text-slate-900">
               ${formatCurrency(g.price)}
             </td>
-            <td class="px-4 py-3.5 whitespace-nowrap">
+            <td class="px-4 py-3.5 whitespace-nowrap" onclick="event.stopPropagation()">
               <select
                 onchange="updateGiftStatus('${g.id}', this.value)"
                 class="text-xs font-semibold px-2.5 py-1.5 rounded-lg border cursor-pointer focus:outline-none focus:ring-2 focus:ring-evergreen-600/20 ${getStatusStyle(g.status)}"
@@ -862,8 +922,14 @@
                 <option value="Wrapped" ${g.status === 'Wrapped' ? 'selected' : ''}>Wrapped</option>
               </select>
             </td>
-            <td class="px-5 py-3.5 whitespace-nowrap text-right">
+            <td class="px-5 py-3.5 whitespace-nowrap text-right" onclick="event.stopPropagation()">
               <div class="inline-flex items-center gap-1">
+                <button onclick="openGiftView('${g.id}')" title="View gift" class="p-1.5 rounded-lg text-slate-400 hover:text-evergreen-700 hover:bg-evergreen-50 transition cursor-pointer">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
+                  </svg>
+                </button>
                 <button onclick="openGiftModal('${g.id}')" title="Edit gift" class="p-1.5 rounded-lg text-slate-400 hover:text-evergreen-700 hover:bg-evergreen-50 transition cursor-pointer">
                   <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/>
@@ -894,6 +960,55 @@
         render();
         showToast(`Status updated to "${newStatus}"`);
       }
+    }
+
+    let viewingGiftId = null;
+
+    function openGiftView(id) {
+      const g = state.gifts.find(item => item.id === id);
+      if (!g) return;
+
+      viewingGiftId = g.id;
+      const recipient = state.recipients.find(r => r.id === g.recipientId);
+      const hasUrl = g.url && g.url.trim() !== '';
+
+      document.getElementById('giftViewName').textContent = g.name;
+      document.getElementById('giftViewRecipient').textContent = recipient ? recipient.name : 'Unassigned';
+      document.getElementById('giftViewPrice').textContent = formatCurrency(g.price);
+      document.getElementById('giftViewNotes').textContent = g.notes ? g.notes : 'No notes added';
+
+      const statusEl = document.getElementById('giftViewStatus');
+      statusEl.textContent = g.status;
+      statusEl.className = `inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-semibold border ${getStatusStyle(g.status)}`;
+
+      const linkWrap = document.getElementById('giftViewLinkWrap');
+      const linkEl = document.getElementById('giftViewLink');
+      const linkText = document.getElementById('giftViewLinkText');
+      if (hasUrl) {
+        linkWrap.classList.remove('hidden');
+        linkEl.href = g.url;
+        linkText.textContent = g.url;
+      } else {
+        linkWrap.classList.add('hidden');
+        linkEl.removeAttribute('href');
+        linkText.textContent = '';
+      }
+
+      document.getElementById('giftViewEditBtn').onclick = () => {
+        closeGiftView();
+        openGiftModal(g.id);
+      };
+
+      const modal = document.getElementById('giftViewModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeGiftView() {
+      viewingGiftId = null;
+      const modal = document.getElementById('giftViewModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
     }
 
     // Gift Modal Controls
